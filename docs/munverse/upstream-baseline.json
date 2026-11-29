@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "recordedDate": "2026-11-29",
+  "project": "Munverse Reader",
+  "upstream": {
+    "repository": "https://github.com/edrlab/thorium-reader",
+    "branch": "develop",
+    "commit": "4bcbaf504474cef81feaf462521f2cbd3e525490",
+    "version": "3.6.0-beta.1",
+    "license": "BSD-3-Clause"
+  },
+  "workspace": {
+    "repository": "https://github.com/Kimunverse/munverse-reader",
+    "branch": "munverse/develop",
+    "visibility": "public"
+  },
+  "toolchain": {
+    "node": ">=22",
+    "npm": ">=12 (devEngines); engines >=11"
+  },
+  "dependencies": [
+    {
+      "name": "pdf.js",
+      "repository": "https://github.com/edrlab/pdf.js",
+      "commit": "87c600766c413e7d2723f64cfa5f235f7f914961",
+      "strategy": "keep upstream pinned; fork only if patch needed"
+    },
+    {
+      "name": "divina-player-js",
+      "repository": "https://github.com/readium/divina-player-js",
+      "commit": "4e1f859afb14b916923ec136af0284a72e22a990",
+      "strategy": "keep upstream pinned; fork only if patch needed"
+    },
+    {
+      "name": "@readium/speech",
+      "range": "^0.1.1",
+      "strategy": "npm lockfile"
+    },
+    {
+      "name": "electron",
+      "range": "^44.11.5",
+      "strategy": "npm lockfile"
+    },
+    {
+      "name": "react",
+      "range": "^18.3.1",
+      "strategy": "npm lockfile"
+    }
+  ],
+  "notes": [
+    "Git dependencies verified from upstream package-lock.json",
+    "Readium navigator source is integrated in src/r2-xxx-js per upstream build documentation",
+    "No extra forks necessary at M0",
+    "Build not executed"
+  ]
+}
