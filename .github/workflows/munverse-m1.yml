@@ -1,0 +1,56 @@
+name: Munverse M1 stock baseline
+on:
+  push:
+    branches: [munverse/develop]
+    paths:
+      - '.github/workflows/munverse-m1.yml'
+      - 'docs/munverse/m1/**'
+permissions:
+  contents: read
+concurrency:
+  group: munverse-m1-baseline
+  cancel-in-progress: false
+jobs:
+  stock-build:
+    if: github.repository == 'Kimunverse/munverse-reader'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      CI: 'true'
+      RELEASE_TAG_CI_NON_PROD_BUILDS: munverse-m1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Verify stock sources and toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin develop
+          git diff --exit-code FETCH_HEAD HEAD -- src package.json package-lock.json webpack.config.js .npmrc
+          node --version
+          npm --version
+          node -e 'const cp=require("node:child_process"); if(Number(cp.execSync("npm --version").toString().split(".")[0])<12) throw Error("npm 12+ required; install a reviewed exact npm version before retry")'
+          sha256sum package-lock.json src/package-lock.json
+      - name: Install locked dependencies (upstream CI policy)
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config --global url."https://github.com/".insteadOf "ssh://git@github.com/"
+          npm ci --ignore-scripts --foreground-scripts --allow-git=root --cpu=x64
+          (cd node_modules/electron && ELECTRON_INSTALL_ARCH=x64 npm_config_arch=x64 node install.js --cpu=x64)
+          git diff --exit-code -- package-lock.json src/package-lock.json
+      - name: Lint and compile unmodified Thorium
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm run build:prod
+          test -s dist/main.js
+          git diff --exit-code -- src package.json package-lock.json
+          sha256sum dist/main.js
+      - name: Unit tests (separate gate)
+        run: npm run test
